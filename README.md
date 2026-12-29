@@ -1,2 +1,37 @@
-# benq-hdmi-switch
-Switch between HDMI 1 and HDMI 2 on a BenQ RL2455 from the macOS menu bar or keyboard shortcuts using DDC/CI and SSH.
+<p align="center"><img src="assets/icon.png" width="128" alt="BenQ HDMI Switch"></p>
+
+# BenQ HDMI Switch
+
+MacのメニューバーからBenQ RL2455のHDMI入力を切り替える個人開発のユーティリティです。BenQ公式製品ではありません。
+
+**HDMI 1 に Linux、HDMI 2 に Apple Silicon Mac** を接続する構成向けです。HDMI 1 に移るときはMacから、HDMI 2 に戻るときはSSH経由でLinuxからDDC/CI命令を送ります。映像入力のみを切り替えます。
+
+| 操作 | 初期キー |
+| --- | --- |
+| 交互切替・メニューバー左クリック | ⌃⌥0 |
+| HDMI 1 | ⌃⌥1 |
+| HDMI 2 | ⌃⌥2 |
+
+右クリックで行き先の指定、診断、設定アプリの起動、キー変更ができます。交互切替は直近の送信履歴を使います。本体ボタンで切り替えた後は行き先を直接指定してください。通信失敗時は同じ入力先へ最大2回再送します。
+
+## 準備
+
+- モニターのDDC/CIをオンにします。両方の映像経路でDDC/CIが通ることが必要です。
+- macOSではXcode Command Line Tools、Python 3、Perlを使います。非公開のIOAVService APIを利用しており、OS・アダプターの組み合わせで動作が変わります。
+- Linuxではsystemd、Python 3、i2c-dev、setfacl、sudo、SSHサーバーが必要です。DRMのEDIDから対象が1台だけ見つかった場合に処理します。
+- MacのSSH設定に接続先の別名として `display-host` を登録します。接続先のホスト鍵を確認し、通常ユーザーで `ssh -o BatchMode=yes display-host id` が成功することを確認してください。鍵や実際の接続情報はリポジトリに入れないでください。
+
+## ビルドと利用
+
+1. Macでソースを確認し、リポジトリ直下で `python3 build.py` を実行します。
+2. `build/BenQSettings.app` をホームの「アプリケーション」にコピーし、起動します。同名の旧版がある場合は先にバックアップしてください。
+3. 「有効にする」でLinuxのsudoパスワードを入力します。SSHの標準入力経由で認証し、アプリはパスワードを保存しません。設定アプリは同梱の `BenQSwitch.app` が未配置の場合に展開します。既存の本体を更新する場合は終了後にビルド済み本体も入れ替えます。
+4. メニューバーで往復動作を確認します。「無効にする」は常駐と自動起動を停止します。キー設定とアプリは残ります。
+
+## 変更される設定と制約
+
+Macのログイン起動にユーザーのLaunchAgentを利用します。Linuxには `/etc/benq-input-v4/` と `benq-input-v4.service`、`benq-input-v4.timer` を作成します。起動15秒後から約40秒間、対象を探します。検出時にSSHユーザーへ対象I²Cバスの読み書きを許可します。この権限は入力切替以外の同じバス上の操作にも及びます。無効化後も現在のACLはデバイス再作成まで残ります。
+
+生成物はビルドしたユーザーのホームパスを含むため、配布対象はソースのみです。ビルドはローカル署名で、Appleの公証を受けていません。実機検証済みの旧版をもとにした構成で、公開版の全環境での動作は未確認です。
+
+テストは `python3 tests.py` で実行できます。実機へ入力切替命令を送りません。

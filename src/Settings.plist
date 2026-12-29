@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>BenQ Switch 設定</string>
+<key>CFBundleDisplayName</key><string>BenQ Switch 設定</string>
+<key>CFBundleExecutable</key><string>BenQSettings</string>
+<key>CFBundleIdentifier</key><string>local.hdmiswitch.Settings</string>
+<key>CFBundleVersion</key><string>42</string>
+<key>CFBundleShortVersionString</key><string>4.2</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMultipleInstancesProhibited</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>Linux の BenQ 自動権限設定を確認・変更します。</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+</dict></plist>
