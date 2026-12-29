@@ -1,3 +1,4 @@
+#include "Log.h"
 #import <Foundation/Foundation.h>
 #import <IOKit/IOKitLib.h>
 #include <unistd.h>
@@ -47,21 +48,40 @@ static NSString *sendHDMI1(void){
  CFRelease(s);
  return err?[NSString stringWithFormat:@"macOS の送信失敗 (%x)",err]:nil;
 }
-static NSString *remote(BOOL check){
+static NSString *remote(NSString *action,NSString **power){
  NSTask *t=[NSTask new];
  t.executableURL=[NSURL fileURLWithPath:@"/bin/sh"];
  NSString *script=[[NSBundle mainBundle] pathForResource:@"return" ofType:@"sh"];
  if(!script)return @"通信スクリプトがありません";
- t.arguments=@[script,check?@"check":@"return"];
+ t.arguments=@[script,action];
  NSPipe *out=[NSPipe pipe];t.standardOutput=out;
  t.standardError=NSFileHandle.fileHandleWithNullDevice;
  t.standardInput=NSFileHandle.fileHandleWithNullDevice;
  if(![t launchAndReturnError:nil])return @"SSH 起動失敗";
  dispatch_after(dispatch_time(DISPATCH_TIME_NOW,16*NSEC_PER_SEC),dispatch_get_global_queue(0,0),^{if(t.running)[t terminate];});
  NSData *data=[out.fileHandleForReading readDataToEndOfFile];[t waitUntilExit];
- NSString *msg=[[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
- if(t.terminationStatus==255)return @"SSH 接続失敗 · Linux の起動と接続を確認";
- if(t.terminationStatus!=0)return msg.length?msg:@"Linux の応答なし";
- if(![msg containsString:check?@"制御ポート利用可":@"HDMI 2 送信済み"])return @"Linux の応答が不明です";
+ NSString *msg=[[NSString alloc]initWithData:data encoding:NSUTF8StringEncoding];
+ NSString *state=@"unknown";
+ for(NSString *line in [msg componentsSeparatedByString:@"\n"]){
+  if([line hasPrefix:@"POWER="]){
+   NSString *value=[line substringFromIndex:6];
+   if([value rangeOfString:@"^(mutter|x11)-(on|awake|off|pending|failed)$" options:NSRegularExpressionSearch].location==0)state=value;
+  }
+ }
+ *power=state;
+ recordEvent([NSString stringWithFormat:@"ssh action=%@ exit=%d power=%@",action,t.terminationStatus,state]);
+ if(t.terminationStatus==255)return @"SSH 接続失敗。Linux の電源・通信・認証を確認";
+ if(t.terminationReason==NSTaskTerminationReasonUncaughtSignal)return @"SSH の応答がタイムアウトしました";
+ if([action isEqual:@"wake"]){
+  if(t.terminationStatus==3)return @"Linux の画面復帰を確認できません";
+  return !t.terminationStatus&&[msg containsString:@"POWER="]?nil:@"Linux の画面状態を取得できません";
+ }
+ if(t.terminationStatus!=0){
+  for(NSString *kind in @[@"権限不足",@"複数検出",@"BenQ 未検出",@"DDC 経路不明",@"デバイスなし",@"DDC 通信エラー",@"HDMI 2 送信不完全"]){
+   if([msg containsString:kind])return kind;
+  }
+  return @"Linux 側で処理に失敗しました";
+ }
+ if(![msg containsString:[action isEqual:@"check"]?@"制御ポート利用可":@"HDMI 2 送信済み"])return @"Linux の応答が不明です";
  return nil;
 }

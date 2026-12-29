@@ -1,13 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><dict>
-<key>CFBundleName</key><string>BenQ Switch</string>
-<key>CFBundleExecutable</key><string>BenQSwitch</string>
-<key>CFBundleIdentifier</key><string>local.hdmiswitch.Switch</string>
-<key>CFBundleVersion</key><string>42</string>
-<key>CFBundleShortVersionString</key><string>4.2</string>
-<key>CFBundlePackageType</key><string>APPL</string>
-<key>LSUIElement</key><true/>
-<key>LSMultipleInstancesProhibited</key><true/>
-<key>NSLocalNetworkUsageDescription</key><string>Linux に SSH で接続し、BenQ の入力を戻します。</string>
-<key>CFBundleIconFile</key><string>AppIcon</string>
-</dict></plist>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>BenQSwitch</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.hdmiswitch.Switch</string>
+	<key>CFBundleName</key>
+	<string>BenQ Switch</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>5.1</string>
+	<key>CFBundleVersion</key>
+	<string>51</string>
+	<key>LSMultipleInstancesProhibited</key>
+	<true/>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Linux に SSH で接続し、BenQ の入力を戻します。</string>
+</dict>
+</plist>
